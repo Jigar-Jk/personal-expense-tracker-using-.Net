@@ -1,0 +1,156 @@
+<div class="form-container">
+  <div class="form-card">
+    <div class="form-header">
+      <div class="header-icon">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path *ngIf="!isEditMode" d="M12 5v14M5 12h14"/>
+          <path *ngIf="isEditMode" d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+          <path *ngIf="isEditMode" d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+        </svg>
+      </div>
+      <h2>{{ isEditMode ? 'Edit Expense' : 'Add New Expense' }}</h2>
+      <p class="form-subtitle">{{ isEditMode ? 'Modify the expense details below' : 'Fill in the details to track your spending' }}</p>
+    </div>
+
+    <form (ngSubmit)="onSubmit()" #expenseForm="ngForm" class="expense-form">
+      <div class="form-group">
+        <label for="title">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+          </svg>
+          Title
+        </label>
+        <input
+          type="text"
+          id="title"
+          name="title"
+          [(ngModel)]="expense.title"
+          required
+          placeholder="e.g., Grocery Shopping"
+          class="form-control"
+          #titleInput="ngModel"
+        />
+        <span class="error-text" *ngIf="titleInput.invalid && titleInput.touched">Title is required</span>
+      </div>
+
+      <div class="form-group">
+        <label for="category">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/>
+            <line x1="7" y1="7" x2="7.01" y2="7"/>
+          </svg>
+          Category
+        </label>
+        <select
+          id="category"
+          name="category"
+          [(ngModel)]="expense.category"
+          required
+          class="form-control"
+          #categoryInput="ngModel"
+        >
+          <option value="" disabled>Select a category</option>
+          <optgroup label="Default Categories">
+            <option *ngFor="let cat of defaultCategories | slice:0:-1" [value]="cat">{{ cat }}</option>
+          </optgroup>
+          <optgroup label="Custom Categories" *ngIf="customCategories.length > 0">
+            <option *ngFor="let customCat of customCategories" [value]="customCat">{{ customCat }}</option>
+          </optgroup>
+          <option value="Other">Other</option>
+        </select>
+        <span class="error-text" *ngIf="categoryInput.invalid && categoryInput.touched">Category is required</span>
+      </div>
+
+      <!-- Shows custom category input and chip UI if a custom category is selected -->
+      <div class="custom-categories-list form-group" *ngIf="customCategories.length > 0">
+        <label class="small-label">Saved Custom Categories</label>
+        <div class="badges">
+          <span class="badge" *ngFor="let customCat of customCategories">
+            {{ customCat }}
+            <button type="button" class="remove-btn" (click)="removeCustomCategory(customCat, $event)">&times;</button>
+          </span>
+        </div>
+      </div>
+
+      <!-- Shows when 'Other' is selected -->
+      <div class="form-group" *ngIf="expense.category === 'Other'">
+        <label for="customCategory">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 20h9"></path>
+            <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+          </svg>
+          Custom Category Name
+        </label>
+        <input
+          type="text"
+          id="customCategory"
+          name="customCategory"
+          [(ngModel)]="customCategoryInput"
+          placeholder="Type a new category..."
+          class="form-control"
+          [required]="expense.category === 'Other'"
+          #customCategoryModel="ngModel"
+        />
+        <span class="error-text" *ngIf="customCategoryModel.invalid && customCategoryModel.touched">Custom category name is required</span>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="amount">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="1" x2="12" y2="23"/>
+              <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+            </svg>
+            Amount
+          </label>
+          <input
+            type="number"
+            id="amount"
+            name="amount"
+            [(ngModel)]="expense.amount"
+            required
+            min="0.01"
+            step="0.01"
+            placeholder="0.00"
+            class="form-control"
+            #amountInput="ngModel"
+          />
+          <span class="error-text" *ngIf="amountInput.invalid && amountInput.touched">Valid amount is required</span>
+        </div>
+
+        <div class="form-group">
+          <label for="date">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+              <line x1="16" y1="2" x2="16" y2="6"/>
+              <line x1="8" y1="2" x2="8" y2="6"/>
+              <line x1="3" y1="10" x2="21" y2="10"/>
+            </svg>
+            Date
+          </label>
+          <input
+            type="date"
+            id="date"
+            name="date"
+            [(ngModel)]="expense.date"
+            required
+            class="form-control"
+            #dateInput="ngModel"
+          />
+          <span class="error-text" *ngIf="dateInput.invalid && dateInput.touched">Date is required</span>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="btn btn-cancel" routerLink="/expenses">
+          Cancel
+        </button>
+        <button type="submit" class="btn btn-submit" [disabled]="expenseForm.invalid || isLoading">
+          <span *ngIf="isLoading" class="spinner"></span>
+          {{ isLoading ? 'Saving...' : (isEditMode ? 'Update Expense' : 'Add Expense') }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

@@ -1,0 +1,104 @@
+<div class="list-container">
+  <!-- Header -->
+  <div class="list-header">
+    <div class="header-left">
+      <h2>All Expenses</h2>
+      <p class="subtitle">{{ filteredExpenses.length }} transactions · Total: ₹{{ getTotalAmount() | number:'1.2-2' }}</p>
+    </div>
+    <a routerLink="/expenses/new" class="btn-add">
+      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="12" y1="5" x2="12" y2="19"/>
+        <line x1="5" y1="12" x2="19" y2="12"/>
+      </svg>
+      Add Expense
+    </a>
+  </div>
+
+  <!-- Filters -->
+  <div class="filters">
+    <div class="search-box">
+      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="8"/>
+        <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+      </svg>
+      <input
+        type="text"
+        placeholder="Search expenses..."
+        [(ngModel)]="searchTerm"
+        (ngModelChange)="filterExpenses()"
+      />
+    </div>
+    <select [(ngModel)]="selectedCategory" (ngModelChange)="filterExpenses()" class="category-filter">
+      <option value="">All Categories</option>
+      <option *ngFor="let cat of categories" [value]="cat">{{ cat }}</option>
+    </select>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="isLoading" class="loading-state">
+    <div class="loading-spinner"></div>
+    <p>Loading expenses...</p>
+  </div>
+
+  <!-- Empty State -->
+  <div *ngIf="!isLoading && filteredExpenses.length === 0" class="empty-state">
+    <div class="empty-icon">
+      <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="2" y="3" width="20" height="18" rx="2"/>
+        <line x1="2" y1="9" x2="22" y2="9"/>
+      </svg>
+    </div>
+    <h3>No expenses found</h3>
+    <p>Start tracking your spending by adding your first expense.</p>
+    <a routerLink="/expenses/new" class="btn-add">Add Your First Expense</a>
+  </div>
+
+  <!-- Expense Table -->
+  <div *ngIf="!isLoading && filteredExpenses.length > 0" class="table-wrapper">
+    <table class="expense-table">
+      <thead>
+        <tr>
+          <th>Title</th>
+          <th>Category</th>
+          <th>Amount</th>
+          <th>Date</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let expense of filteredExpenses" class="expense-row" [class.deleting]="deleteConfirmId === expense.expenseId">
+          <td class="title-cell">
+            <span class="expense-title">{{ expense.title }}</span>
+          </td>
+          <td>
+            <span class="category-badge" [style.background]="getCategoryColor(expense.category) + '20'" [style.color]="getCategoryColor(expense.category)" [style.border-color]="getCategoryColor(expense.category) + '40'">
+              {{ expense.category }}
+            </span>
+          </td>
+          <td class="amount-cell">₹{{ expense.amount | number:'1.2-2' }}</td>
+          <td class="date-cell">{{ expense.date | date:'mediumDate' }}</td>
+          <td class="actions-cell">
+            <div *ngIf="deleteConfirmId !== expense.expenseId" class="action-buttons">
+              <a [routerLink]="['/expenses/edit', expense.expenseId]" class="btn-action btn-edit" title="Edit">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+                  <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                </svg>
+              </a>
+              <button class="btn-action btn-delete" (click)="confirmDelete(expense.expenseId)" title="Delete">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="3 6 5 6 21 6"/>
+                  <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                </svg>
+              </button>
+            </div>
+            <div *ngIf="deleteConfirmId === expense.expenseId" class="confirm-buttons">
+              <button class="btn-confirm-yes" (click)="deleteExpense(expense.expenseId)">Delete</button>
+              <button class="btn-confirm-no" (click)="cancelDelete()">Cancel</button>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
